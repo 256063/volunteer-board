@@ -246,6 +246,13 @@ function lastUpdatedText() {
   return `<span class="lm">(最終更新 ${d.getMonth() + 1}月${d.getDate()}日)</span>`;
 }
 $("#stats").innerHTML = `<div class="stat"><b>${posts.length}</b>件の募集</div><div class="stat"><b>${new Set(posts.map(p => p.org)).size}</b>団体</div>${SITE.updateDay ? `<div class="stat upd">毎週<b>${esc(SITE.updateDay)}</b>曜日更新${lastUpdatedText()}</div>` : ""}`;
+// ページを「index.html」付きのURLで開いたときなど、更新日を取れない場合は、フォルダーのURLから取り直します
+if (SITE.showLastUpdated && SITE.updateDay && location.protocol !== "file:" && !document.querySelector(".stat.upd .lm")) {
+  fetch("./", { method: "HEAD", cache: "no-cache" }).then(r => {
+    const h = r.headers.get("last-modified"), d = h ? new Date(h) : null;
+    if (d && !isNaN(d)) document.querySelector(".stat.upd").insertAdjacentHTML("beforeend", `<span class="lm">(最終更新 ${d.getMonth() + 1}月${d.getDate()}日)</span>`);
+  }).catch(() => {});
+}
 $("#nav").innerHTML = [["#posts", "募集一覧"], info.length ? ["#info", "地域のイベント"] : null, ["#flow", "参加の流れ"], PHOTOS.length ? ["#gallery", "活動の様子"] : null, ["#contact", "お問い合わせ"], ["recruit.html", "募集する方へ"]]
   .filter(Boolean).map(n => `<a class="chip" href="${n[0]}">${n[1]}</a>`).join("");
 $("#steps").innerHTML = STEPS.map(s => `<div class="step"><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></div>`).join("");
