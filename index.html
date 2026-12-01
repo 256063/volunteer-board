@@ -38,6 +38,7 @@ header.top p{margin:0;max-width:34em;color:color-mix(in srgb,var(--board-ink) 82
 .stat b{font-size:22px;margin-right:4px}
 .stat.upd{background:var(--note);color:var(--note-ink);font-size:16px;font-weight:700}
 .stat.upd b{font-size:30px;margin:0 2px}
+.stat.upd .lm{font-size:14px;font-weight:500;margin-left:10px;white-space:nowrap}
 
 .tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
@@ -142,6 +143,7 @@ const SITE = {
   title: "学内ボランティア掲示板",
   lead: "授業の合間や週末にできる活動を探せます。募集は、団体からの依頼を、管理者が確認してから載せています。",
   copy: "© 下関市立大学 学生委員会",
+  showLastUpdated: true,   // 「(最終更新 〇月〇日)」を自動で表示します。出さないときは false にします。
   updateDay: "月",   // 毎週何曜日に更新するか(例: "月")。表示しないときは "" にします。
   instagram: "https://www.instagram.com/scu_coop_gakui/",
   instagramName: "@scu_coop_gakui"
@@ -188,7 +190,7 @@ const INFO = [
   { title: "北部公民館の夏祭り", org: "北部公民館", date: "日程は決まりしだい掲載します", place: "北部公民館",
     desc: "地域のみなさんと楽しむ夏祭りです。", detail: "", flyer: "flyers/kita-natsumatsuri.svg", url: "", until: "" },
   { title: "地域の神社のお祭り", org: "地域の神社", date: "日程は決まりしだい掲載します", place: "地域の神社",
-    desc: "地域に伝わるお祭りです。", detail: "", flyer: "flyers/cleanup-sample.jpg", url: "", until: "" }
+    desc: "地域に伝わるお祭りです。", detail: "", flyer: "", url: "", until: "" }
 ];
 // 活動の写真。空 [] のままなら、「活動の様子」は表示されません。
 // 写真を使うときは、同じフォルダーの photos フォルダーに入れて ["photos/名前.jpg", "写真の説明"] と書きます。
@@ -237,7 +239,13 @@ $("#title").textContent = SITE.title;
 $("#lead").textContent = SITE.lead;
 $("#copy").textContent = SITE.copy;
 if (/^https:\/\/(www\.)?instagram\.com\//.test(SITE.instagram)) { $("#igBtn").href = SITE.instagram; $("#igName").textContent = "学生委員会 " + SITE.instagramName; } else { $("#contact").hidden = true; }
-$("#stats").innerHTML = `<div class="stat"><b>${posts.length}</b>件の募集</div><div class="stat"><b>${new Set(posts.map(p => p.org)).size}</b>団体</div>${SITE.updateDay ? `<div class="stat upd">毎週<b>${esc(SITE.updateDay)}</b>曜日更新</div>` : ""}`;
+function lastUpdatedText() {
+  if (!SITE.showLastUpdated) return "";
+  const d = new Date(document.lastModified);
+  if (isNaN(d) || Math.abs(Date.now() - d.getTime()) < 60000) return "";   // 更新日を取得できないときは、表示しません
+  return `<span class="lm">(最終更新 ${d.getMonth() + 1}月${d.getDate()}日)</span>`;
+}
+$("#stats").innerHTML = `<div class="stat"><b>${posts.length}</b>件の募集</div><div class="stat"><b>${new Set(posts.map(p => p.org)).size}</b>団体</div>${SITE.updateDay ? `<div class="stat upd">毎週<b>${esc(SITE.updateDay)}</b>曜日更新${lastUpdatedText()}</div>` : ""}`;
 $("#nav").innerHTML = [["#posts", "募集一覧"], info.length ? ["#info", "地域のイベント"] : null, ["#flow", "参加の流れ"], PHOTOS.length ? ["#gallery", "活動の様子"] : null, ["#contact", "お問い合わせ"], ["recruit.html", "募集する方へ"]]
   .filter(Boolean).map(n => `<a class="chip" href="${n[0]}">${n[1]}</a>`).join("");
 $("#steps").innerHTML = STEPS.map(s => `<div class="step"><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></div>`).join("");
